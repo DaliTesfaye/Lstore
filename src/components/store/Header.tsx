@@ -12,24 +12,23 @@ import {
   Sparkles,
   Flame,
   Gamepad2,
-  LogOut
+  LogOut,
+  Shield
 } from "lucide-react";
 import { useCartStore } from "../../../store/use-cart-store";
 import { createClient } from "@/lib/supabase/client";
 
-export function Header() {
+export function Header({ initialUser, initialIsAdmin }: { initialUser: any, initialIsAdmin: boolean }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isMounted, setIsMounted] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(initialUser);
+  const [isAdmin, setIsAdmin] = useState(initialIsAdmin);
   const { openCart, getTotalItems } = useCartStore();
   
-  // Prevent hydration mismatch & fetch user
+  // Prevent hydration mismatch
   React.useEffect(() => {
     setIsMounted(true);
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-    });
+    // If we wanted to refresh client side, we could do it here, but initial props are reliable.
   }, []);
 
   const totalItems = isMounted ? getTotalItems() : 0;
@@ -102,6 +101,14 @@ export function Header() {
           {/* Auth Button / User Profile */}
           {user ? (
             <div className="flex items-center gap-2">
+              {isAdmin && (
+                <Link href="/admin">
+                  <button className="hidden sm:flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 h-11 text-sm font-bold text-rose-400 hover:bg-rose-500/20 transition-all">
+                    <Shield className="h-4 w-4" />
+                    <span>Admin</span>
+                  </button>
+                </Link>
+              )}
               <Link href="/dashboard">
                 <button className="flex h-11 items-center gap-2 rounded-xl border border-zinc-800 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-400 hover:bg-cyan-400/20 transition-all">
                   <User className="h-4 w-4" />
