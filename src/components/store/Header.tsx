@@ -16,6 +16,7 @@ import {
   Shield
 } from "lucide-react";
 import { useCartStore } from "../../../store/use-cart-store";
+import { useWishlistStore } from "../../../store/use-wishlist-store";
 import { createClient } from "@/lib/supabase/client";
 
 export function Header({ initialUser, initialIsAdmin }: { initialUser: any, initialIsAdmin: boolean }) {
@@ -24,6 +25,7 @@ export function Header({ initialUser, initialIsAdmin }: { initialUser: any, init
   const [user, setUser] = useState<any>(initialUser);
   const [isAdmin, setIsAdmin] = useState(initialIsAdmin);
   const { openCart, getTotalItems } = useCartStore();
+  const wishlistItems = useWishlistStore((state) => state.items);
   
   // Prevent hydration mismatch
   React.useEffect(() => {
@@ -77,9 +79,16 @@ export function Header({ initialUser, initialIsAdmin }: { initialUser: any, init
           </div>
 
           {/* Wishlist Button */}
-          <button className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-all">
-            <Heart className="h-5 w-5" />
-          </button>
+          <Link href="/wishlist">
+            <button className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-all cursor-pointer">
+              <Heart className="h-5 w-5" />
+              {isMounted && wishlistItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-black text-white ring-2 ring-zinc-950 animate-in zoom-in-50">
+                  {wishlistItems.length}
+                </span>
+              )}
+            </button>
+          </Link>
 
           {/* Cart Drawer Trigger */}
           <button 
@@ -144,17 +153,16 @@ export function Header({ initialUser, initialIsAdmin }: { initialUser: any, init
             <span>Catégories</span>
           </button>
 
-          <Link href="/?category=psn_cards" className="font-medium hover:text-white transition-colors whitespace-nowrap">
+          <Link href="/products?category=gift_cards" className="font-medium hover:text-white transition-colors whitespace-nowrap">
             Cartes PSN
           </Link>
-          <Link href="/?category=fc_coins" className="flex items-center gap-1.5 font-semibold text-zinc-200 hover:text-white transition-colors whitespace-nowrap">
-            <Flame className="h-4 w-4 text-orange-400 fill-orange-400/20" />
-            <span>FC Coins</span>
+          <Link href="/products?category=games" className="font-medium hover:text-white transition-colors whitespace-nowrap">
+            Jeux
           </Link>
-          <Link href="/?category=games" className="font-medium hover:text-white transition-colors whitespace-nowrap">
-            Clés de Jeux
+          <Link href="/products?category=keys" className="font-medium hover:text-white transition-colors whitespace-nowrap">
+            Clés
           </Link>
-          <Link href="/?category=subscriptions" className="font-medium hover:text-white transition-colors whitespace-nowrap">
+          <Link href="/products?category=subscriptions" className="font-medium hover:text-white transition-colors whitespace-nowrap">
             Abonnements
           </Link>
           <Link href="/?tag=PROMO" className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-extrabold whitespace-nowrap ml-auto">

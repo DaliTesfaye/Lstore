@@ -4,13 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Eye, Sparkles, ChevronRight, Check } from "lucide-react";
 import { useCartStore } from "../../../store/use-cart-store";
+import { useWishlistStore } from "../../../store/use-wishlist-store";
 import type { Product } from "@/types/database";
 
 interface ProductGridProps {
   initialProducts: Product[];
+  hideViewAll?: boolean;
 }
 
-export function ProductGrid({ initialProducts }: ProductGridProps) {
+export function ProductGrid({ initialProducts, hideViewAll = false }: ProductGridProps) {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
   const addItem = useCartStore((state) => state.addItem);
 
@@ -64,10 +66,18 @@ export function ProductGrid({ initialProducts }: ProductGridProps) {
 
                 {/* Wishlist Button */}
                 <button
-                  className="absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950/70 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    useWishlistStore.getState().toggleItem(product);
+                  }}
+                  className={`absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+                    useWishlistStore((state) => state.isInWishlist(product.id))
+                      ? "bg-rose-500/20 border-rose-500 text-rose-500"
+                      : "bg-zinc-950/70 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
+                  }`}
                   aria-label="Ajouter aux favoris"
                 >
-                  <Heart className="h-4 w-4" />
+                  <Heart className={`h-4 w-4 ${useWishlistStore((state) => state.isInWishlist(product.id)) ? "fill-current" : ""}`} />
                 </button>
 
                 {/* Category Badge */}
@@ -130,9 +140,12 @@ export function ProductGrid({ initialProducts }: ProductGridProps) {
                       <ShoppingCart className="h-3.5 w-3.5" />
                       <span>Ajouter</span>
                     </button>
-                    <button className="flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 text-zinc-300 transition-colors">
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 text-zinc-300 transition-colors"
+                    >
                       <Eye className="h-3.5 w-3.5" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
 
@@ -143,14 +156,16 @@ export function ProductGrid({ initialProducts }: ProductGridProps) {
       </div>
 
       {/* Footer "Voir Tout" Action */}
-      <div className="mt-10 flex justify-center">
-        <Link href="/catalog">
-          <button className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-8 py-3 text-sm font-extrabold text-white uppercase tracking-wider hover:border-cyan-400 hover:text-cyan-400 transition-all hover:scale-105 active:scale-95 shadow-lg">
-            <span>Voir tout</span>
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </Link>
-      </div>
+      {!hideViewAll && (
+        <div className="mt-10 flex justify-center">
+          <Link href="/products">
+            <button className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-8 py-3 text-sm font-extrabold text-white uppercase tracking-wider hover:border-cyan-400 hover:text-cyan-400 transition-all hover:scale-105 active:scale-95 shadow-lg">
+              <span>Voir tout</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
