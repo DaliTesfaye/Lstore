@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Eye, Sparkles, ChevronRight, Check } from "lucide-react";
 import { useCartStore } from "../../../store/use-cart-store";
@@ -15,7 +15,13 @@ interface CategorySectionProps {
 
 export function CategorySection({ title, categorySlug, products }: CategorySectionProps) {
     const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+    const [isMounted, setIsMounted] = useState(false);
     const addItem = useCartStore((state) => state.addItem);
+    const wishlistItems = useWishlistStore((state) => state.items);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     if (!products || products.length === 0) return null;
 
@@ -79,13 +85,13 @@ export function CategorySection({ title, categorySlug, products }: CategorySecti
                                         useWishlistStore.getState().toggleItem(product);
                                     }}
                                     className={`absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
-                                        useWishlistStore((state) => state.isInWishlist(product.id))
+                                        isMounted && wishlistItems.some((item) => item.id === product.id)
                                             ? "bg-rose-500/20 border-rose-500 text-rose-500"
                                             : "bg-zinc-950/70 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
                                     }`}
                                     aria-label="Ajouter aux favoris"
                                 >
-                                    <Heart className={`h-4 w-4 ${useWishlistStore((state) => state.isInWishlist(product.id)) ? "fill-current" : ""}`} />
+                                    <Heart className={`h-4 w-4 ${isMounted && wishlistItems.some((item) => item.id === product.id) ? "fill-current" : ""}`} />
                                 </button>
 
                                 {/* Category Badge */}

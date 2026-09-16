@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { ShoppingCart, Heart } from "lucide-react";
 import { useCartStore } from "../../../../store/use-cart-store";
 import { useWishlistStore } from "../../../../store/use-wishlist-store";
@@ -10,7 +11,13 @@ interface AddToCartButtonProps {
 }
 
 export function AddToCartButton({ product }: AddToCartButtonProps) {
+  const [isMounted, setIsMounted] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
+  const wishlistItems = useWishlistStore((state) => state.items);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   return (
     <div className="flex gap-4">
@@ -26,12 +33,12 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
       <button 
         onClick={() => useWishlistStore.getState().toggleItem(product)}
         className={`flex items-center justify-center w-14 rounded-xl border transition-colors shadow-lg active:scale-95 ${
-          useWishlistStore((state) => state.isInWishlist(product.id))
+          isMounted && wishlistItems.some((item) => item.id === product.id)
             ? "bg-rose-500/20 border-rose-500 text-rose-500 hover:bg-rose-500/30"
             : "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:border-zinc-600 hover:text-white text-zinc-400"
         }`}
       >
-        <Heart className={`h-5 w-5 ${useWishlistStore((state) => state.isInWishlist(product.id)) ? "fill-current" : ""}`} />
+        <Heart className={`h-5 w-5 ${isMounted && wishlistItems.some((item) => item.id === product.id) ? "fill-current" : ""}`} />
       </button>
     </div>
   );
